@@ -1,6 +1,12 @@
+
+
+
+
 # FinVault
 
 A batch financial data warehouse that turns real U.S. government financial data into clean, tested, query-ready star schemas.
+
+https://github.com/user-attachments/assets/a57584be-4157-4eba-af8f-1a1758928def
 
 FinVault ingests public company filings from the **SEC**, bank Call Reports from the **FDIC** and consumer complaints from the **CFPB**, alongside a clearly labelled synthetic banking ledger. Every record moves through an immutable Bronze layer, a validated Silver layer with a quarantine for bad rows, and dbt-modelled Gold marts. A FastAPI backend and a React console expose pipeline health, data quality and the curated data.
 
