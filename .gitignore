@@ -1,0 +1,41 @@
+# Environment & secrets
+.env
+.env.local
+
+# Python virtual environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+
+# Generated datasets & benchmark outputs
+data/generated/
+benchmarks/results/
+
+# dbt artifacts
+warehouse/dbt_project/target/
+warehouse/dbt_project/dbt_packages/
+warehouse/dbt_project/logs/
+
+# Node / frontend
+node_modules/
+frontend/dist/
+
+# Logs & OS files
+logs/
+*.log
+.DS_Store
+Thumbs.db
+
+# Local tooling & media (not part of the project)
+brag-output/
+explainer-high-energy/
+.playwright-mcp/
+.claude/
+frontend/tsconfig.tsbuildinfo
+warehouse/dbt_project/.user.yml
