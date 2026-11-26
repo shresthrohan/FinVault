@@ -1,0 +1,7 @@
+currency,usd_rate,rate_version,effective_date,rate_source_note
+USD,1.000000,STATIC_2025_V1,2025-01-01,Synthetic static reference rate (not real-time FX)
+EUR,1.085000,STATIC_2025_V1,2025-01-01,Synthetic static reference rate (not real-time FX)
+GBP,1.270000,STATIC_2025_V1,2025-01-01,Synthetic static reference rate (not real-time FX)
+CAD,0.735000,STATIC_2025_V1,2025-01-01,Synthetic static reference rate (not real-time FX)
+SGD,0.745000,STATIC_2025_V1,2025-01-01,Synthetic static reference rate (not real-time FX)
+AUD,0.655000,STATIC_2025_V1,2025-01-01,Synthetic static reference rate (not real-time FX)
