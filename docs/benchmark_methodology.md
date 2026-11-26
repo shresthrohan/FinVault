@@ -1,6 +1,6 @@
 # FinVault Benchmark Methodology & Measured Results
 
-All measurements below were collected directly from PostgreSQL `16.6` via [`scripts/benchmark.py`](file:///f:/Coding/PROJECTS/FinVault/scripts/benchmark.py) using deterministic seed `42` and saved verbatim in [`benchmark_results.json`](file:///f:/Coding/PROJECTS/FinVault/benchmarks/results/benchmark_results.json) and [`query_latencies.csv`](file:///f:/Coding/PROJECTS/FinVault/benchmarks/results/query_latencies.csv).
+All measurements below were collected directly from PostgreSQL `16.6` via [`scripts/benchmark.py`](../scripts/benchmark.py) using deterministic seed `42` and saved verbatim in [`benchmark_results.json`](../benchmarks/results/benchmark_results.json) and [`query_latencies.csv`](../benchmarks/results/query_latencies.csv).
 
 ## 1. Environment & Dataset Configuration
 

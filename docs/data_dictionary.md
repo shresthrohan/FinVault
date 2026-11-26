@@ -1,6 +1,6 @@
 # FinVault Data Dictionary
 
-This document defines the source data contracts in [`schemas.py`](file:///f:/Coding/PROJECTS/FinVault/ingestion/sources/schemas.py) (`SYNTHETIC_DEMO`) and [`public_schemas.py`](file:///f:/Coding/PROJECTS/FinVault/ingestion/sources/public_schemas.py) (`REAL_PUBLIC`), centralized static FX rates in [`fx_rates.csv`](file:///f:/Coding/PROJECTS/FinVault/warehouse/dbt_project/seeds/fx_rates.csv), Gold dimensional grains, unit definitions, and analytical formulas.
+This document defines the source data contracts in [`schemas.py`](../ingestion/sources/schemas.py) (`SYNTHETIC_DEMO`) and [`public_schemas.py`](../ingestion/sources/public_schemas.py) (`REAL_PUBLIC`), centralized static FX rates in [`fx_rates.csv`](../warehouse/dbt_project/seeds/fx_rates.csv), Gold dimensional grains, unit definitions, and analytical formulas.
 
 ---
 
@@ -86,7 +86,7 @@ This document defines the source data contracts in [`schemas.py`](file:///f:/Cod
 
 ## 2. Synthetic Banking Demo Datasets (`data_origin = 'SYNTHETIC_DEMO'`)
 
-Defined in [`ingestion/sources/schemas.py`](file:///f:/Coding/PROJECTS/FinVault/ingestion/sources/schemas.py):
+Defined in [`ingestion/sources/schemas.py`](../ingestion/sources/schemas.py):
 - `customers` (`customer_id`, `customer_name`, `email`, `location`, `customer_segment`, `customer_creation_date`, `updated_at`) — modeled into SCD Type 2 `gold.dim_customer`.
 - `accounts` (`account_id`, `customer_id`, `account_type`, `account_status`, `opening_date`, `currency`) — modeled into `gold.dim_account`.
 - `transactions` (`transaction_id`, `customer_id`, `account_id`, `transaction_timestamp`, `amount`, `currency`, `transaction_category`, `payment_method`, `transaction_status`, `merchant_ref`) — modeled into `gold.fact_transactions` with static FX reference rates from `seeds/fx_rates.csv` (`STATIC_2025_V1`).
