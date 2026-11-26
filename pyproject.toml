@@ -1,0 +1,10 @@
+[project]
+name = "finvault"
+version = "0.1.0"
+description = "FinVault Financial Data Warehouse & Business Intelligence Platform"
+requires-python = ">=3.12,<3.13"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-ra"
