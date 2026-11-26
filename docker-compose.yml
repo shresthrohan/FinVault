@@ -1,0 +1,90 @@
+services:
+  postgres:
+    image: postgres:16.6-alpine
+    container_name: finvault-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-finvault}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-finvault_dev_only}
+      POSTGRES_DB: ${POSTGRES_DB:-finvault}
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - finvault_pgdata:/var/lib/postgresql/data
+      - ./warehouse/sql/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: finvault-backend
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-finvault}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-finvault_dev_only}
+      POSTGRES_DB: ${POSTGRES_DB:-finvault}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      FINVAULT_DATA_DIR: /app/data/generated
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./data:/app/data
+      - ./warehouse:/app/warehouse
+    profiles:
+      - app
+      - full
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    container_name: finvault-frontend
+    depends_on:
+      - backend
+    ports:
+      - "5173:80"
+    profiles:
+      - app
+      - full
+
+  airflow:
+    build:
+      context: .
+      dockerfile: orchestration/Dockerfile.airflow
+    container_name: finvault-airflow
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      AIRFLOW__CORE__EXECUTOR: SequentialExecutor
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/finvault/orchestration/dags
+      POSTGRES_USER: ${POSTGRES_USER:-finvault}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-finvault_dev_only}
+      POSTGRES_DB: ${POSTGRES_DB:-finvault}
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      FINVAULT_DATA_DIR: /opt/airflow/finvault/data/generated
+      _AIRFLOW_DB_MIGRATE: "true"
+      _AIRFLOW_WWW_USER_CREATE: "true"
+      _AIRFLOW_WWW_USER_USERNAME: ${AIRFLOW_ADMIN_USER:-airflow}
+      _AIRFLOW_WWW_USER_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD:-airflow_dev_only}
+    ports:
+      - "${AIRFLOW_PORT:-8080}:8080"
+    volumes:
+      - .:/opt/airflow/finvault
+    command: standalone
+    profiles:
+      - orchestration
+      - full
+
+volumes:
+  finvault_pgdata:
