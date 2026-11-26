@@ -1,0 +1,391 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: "Calendar date dimension covering 2010-01-01 through 2032-12-31 with YYYYMMDD integer surrogate key."
+    columns:
+      - name: date_key
+        tests: [not_null, unique]
+      - name: full_date
+        tests: [not_null, unique]
+
+  - name: dim_payment_method
+    description: "Payment rail dimension."
+    columns:
+      - name: payment_method_key
+        tests: [not_null, unique]
+      - name: payment_method_name
+        tests:
+          - not_null
+          - unique
+          - accepted_values:
+              values: ['ACH', 'WIRE', 'CARD', 'INSTANT_TRANSFER', 'DIRECT_DEBIT']
+
+  - name: dim_customer
+    description: "SCD Type 2 customer dimension tracking changes to location and customer_segment via updated_at."
+    columns:
+      - name: customer_key
+        tests: [not_null, unique]
+      - name: customer_id
+        tests: [not_null]
+      - name: customer_segment
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['RETAIL', 'AFFLUENT', 'SMB', 'INSTITUTIONAL']
+      - name: effective_from
+        tests: [not_null]
+      - name: is_current
+        tests: [not_null]
+
+  - name: dim_account
+    description: "Customer financial account dimension."
+    columns:
+      - name: account_key
+        tests: [not_null, unique]
+      - name: account_id
+        tests: [not_null, unique]
+      - name: account_type
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['CHECKING', 'SAVINGS', 'TREASURY', 'MERCHANT']
+      - name: account_status
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['ACTIVE', 'FROZEN', 'CLOSED']
+      - name: currency
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['USD', 'EUR', 'GBP', 'CAD', 'SGD', 'AUD']
+
+  - name: fact_transactions
+    description: "Grain: one row per accepted, deduplicated transaction. Preserves native currency and static USD FX estimate metadata."
+    columns:
+      - name: transaction_key
+        tests: [not_null, unique]
+      - name: transaction_id
+        tests: [not_null, unique]
+      - name: customer_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_customer')
+              field: customer_key
+      - name: account_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_account')
+              field: account_key
+      - name: date_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_date')
+              field: date_key
+      - name: payment_method_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_payment_method')
+              field: payment_method_key
+      - name: transaction_status
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['COMPLETED', 'FAILED', 'PENDING', 'REVERSED']
+      - name: transaction_category
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['PAYROLL', 'TRANSFER', 'MERCHANT_PAYMENT', 'UTILITIES', 'SUBSCRIPTION', 'LOAN_DISBURSEMENT', 'LOAN_REPAYMENT', 'FEE']
+      - name: currency
+        tests: [not_null]
+      - name: amount
+        tests: [not_null]
+
+  - name: fact_loans
+    description: "Grain: one row per accepted loan origination (date_key represents disbursement_date)."
+    columns:
+      - name: loan_key
+        tests: [not_null, unique]
+      - name: loan_id
+        tests: [not_null, unique]
+      - name: customer_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_customer')
+              field: customer_key
+      - name: date_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_date')
+              field: date_key
+      - name: loan_status
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['ACTIVE', 'PAID_OFF', 'DEFAULTED', 'UNDER_REVIEW']
+
+  - name: fact_account_snapshots
+    description: "Grain: one row per accepted account per snapshot_date."
+    columns:
+      - name: snapshot_key
+        tests: [not_null, unique]
+      - name: account_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_account')
+              field: account_key
+      - name: customer_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_customer')
+              field: customer_key
+      - name: date_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_date')
+              field: date_key
+
+  - name: dim_sec_company
+    description: "Public SEC EDGAR company dimension (data_origin = REAL_PUBLIC)."
+    columns:
+      - name: company_key
+        tests: [not_null, unique]
+      - name: cik
+        tests: [not_null, unique]
+      - name: entity_name
+        tests: [not_null]
+      - name: data_origin
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['REAL_PUBLIC']
+
+  - name: dim_fdic_institution
+    description: "Public FDIC BankFind insured institution dimension (data_origin = REAL_PUBLIC)."
+    columns:
+      - name: institution_key
+        tests: [not_null, unique]
+      - name: cert
+        tests: [not_null, unique]
+      - name: institution_name
+        tests: [not_null]
+      - name: data_origin
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['REAL_PUBLIC']
+
+  - name: dim_cfpb_company
+    description: "Public CFPB complaint respondent company dimension (data_origin = REAL_PUBLIC)."
+    columns:
+      - name: company_key
+        tests: [not_null, unique]
+      - name: company_name
+        tests: [not_null, unique]
+      - name: data_origin
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['REAL_PUBLIC']
+
+  - name: dim_cfpb_product
+    description: "Public CFPB financial product and sub-product dimension (data_origin = REAL_PUBLIC)."
+    columns:
+      - name: product_key
+        tests: [not_null, unique]
+      - name: product
+        tests: [not_null]
+      - name: data_origin
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['REAL_PUBLIC']
+
+  - name: fact_sec_filing_observations
+    description: "Historical filing-level SEC EDGAR XBRL fact observations preserving all restatements and comparative filings."
+    columns:
+      - name: observation_key
+        tests: [not_null, unique]
+      - name: company_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_sec_company')
+              field: company_key
+      - name: cik
+        tests: [not_null]
+      - name: concept
+        tests: [not_null]
+      - name: unit
+        tests: [not_null]
+      - name: end_date
+        tests: [not_null]
+      - name: val_usd
+        tests: [not_null]
+      - name: accn
+        tests: [not_null]
+      - name: filed_date
+        tests: [not_null]
+      - name: form
+        tests: [not_null]
+      - name: data_origin
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['REAL_PUBLIC']
+
+  - name: fact_sec_canonical_period_facts
+    description: "Canonical SEC EDGAR period facts selecting the latest applicable 10-K/10-Q/10-K/A/10-Q/A filing observation per reporting period."
+    columns:
+      - name: canonical_fact_key
+        tests: [not_null, unique]
+      - name: selected_observation_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('fact_sec_filing_observations')
+              field: observation_key
+      - name: company_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_sec_company')
+              field: company_key
+      - name: cik
+        tests: [not_null]
+      - name: concept
+        tests: [not_null]
+      - name: end_date
+        tests: [not_null]
+      - name: val_usd
+        tests: [not_null]
+      - name: selected_accn
+        tests: [not_null]
+      - name: selected_filed_date
+        tests: [not_null]
+      - name: selected_form
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['10-K', '10-Q', '10-K/A', '10-Q/A']
+
+  - name: fact_fdic_bank_financials
+    description: "Quarterly FDIC Call Report financials preserving native $000s, scaled USD ($), separate EQ vs EQTOT, and strict YTD-to-quarterly derivations."
+    columns:
+      - name: financial_key
+        tests: [not_null, unique]
+      - name: institution_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_fdic_institution')
+              field: institution_key
+      - name: date_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_date')
+              field: date_key
+      - name: cert
+        tests: [not_null]
+      - name: repdte
+        tests: [not_null]
+      - name: asset_thousands
+        tests: [not_null]
+      - name: asset_usd
+        tests: [not_null]
+      - name: data_origin
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['REAL_PUBLIC']
+
+  - name: fact_cfpb_complaints
+    description: "Public CFPB consumer financial complaint fact model with opaque string complaint_id and nullable optional attributes."
+    columns:
+      - name: complaint_key
+        tests: [not_null, unique]
+      - name: complaint_id
+        tests: [not_null, unique]
+      - name: company_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_cfpb_company')
+              field: company_key
+      - name: product_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_cfpb_product')
+              field: product_key
+      - name: date_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_date')
+              field: date_key
+      - name: date_received
+        tests: [not_null]
+      - name: received_date
+        tests: [not_null]
+      - name: product
+        tests: [not_null]
+      - name: issue
+        tests: [not_null]
+      - name: data_origin
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['REAL_PUBLIC']
+
+  - name: transaction_summary
+    description: "Daily transaction volume and status summary preserving native currencies and estimated USD equivalents."
+  - name: customer_summary
+    description: "Customer-level activity summary over current SCD Type 2 profiles."
+  - name: payment_performance
+    description: "Monthly payment method counts and settlement failure rates (COMPLETED + FAILED denominator)."
+  - name: loan_portfolio
+    description: "Monthly loan portfolio disbursement and outstanding balances by status and customer segment."
+  - name: account_balance_snapshots
+    description: "Periodic account balance reporting mart across account types and currencies."
+  - name: sec_company_financial_summary
+    description: "Pivoted SEC EDGAR canonical company financial statement summary across annual and quarterly reporting periods."
+    columns:
+      - name: summary_key
+        tests: [not_null, unique]
+      - name: company_key
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_sec_company')
+              field: company_key
+      - name: cik
+        tests: [not_null]
+      - name: period_end_date
+        tests: [not_null]
+  - name: fdic_quarterly_industry_summary
+    description: "Quarterly FDIC banking industry summary by report date, charter class, and state preserving $000s and full USD."
+    columns:
+      - name: industry_summary_key
+        tests: [not_null, unique]
+      - name: repdte
+        tests: [not_null]
+  - name: cfpb_complaint_trends
+    description: "Monthly CFPB complaint volume and timely response trends by company, product, and issue."
+    columns:
+      - name: trend_key
+        tests: [not_null, unique]
+      - name: complaint_month
+        tests: [not_null]
