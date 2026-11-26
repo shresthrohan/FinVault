@@ -1,0 +1,1 @@
+"""FinVault FastAPI backend package."""
