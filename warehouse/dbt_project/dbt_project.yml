@@ -1,0 +1,41 @@
+name: finvault
+version: 1.0.0
+config-version: 2
+
+profile: finvault
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+vars:
+  create_gold_indexes: true
+
+seeds:
+  finvault:
+    +schema: gold
+    fx_rates:
+      +column_types:
+        currency: varchar(8)
+        usd_rate: numeric(12,6)
+        rate_version: varchar(32)
+        effective_date: date
+        rate_source_note: text
+
+models:
+  finvault:
+    staging:
+      +materialized: view
+      +schema: silver
+    intermediate:
+      +materialized: view
+      +schema: silver
+    marts:
+      +materialized: table
+      +schema: gold
