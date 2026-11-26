@@ -1,0 +1,81 @@
+version: 2
+
+models:
+  - name: stg_customers
+    description: "Contract view over standardized Silver customers."
+    columns:
+      - name: customer_id
+        tests: [not_null]
+      - name: updated_at
+        tests: [not_null]
+  - name: stg_accounts
+    description: "Contract view over standardized Silver accounts."
+    columns:
+      - name: account_id
+        tests: [not_null, unique]
+  - name: stg_transactions
+    description: "Contract view over standardized Silver transactions."
+    columns:
+      - name: transaction_id
+        tests: [not_null, unique]
+  - name: stg_loans
+    description: "Contract view over standardized Silver loans."
+    columns:
+      - name: loan_id
+        tests: [not_null, unique]
+  - name: stg_account_snapshots
+    description: "Contract view over standardized Silver account balance snapshots."
+    columns:
+      - name: account_id
+        tests: [not_null]
+      - name: snapshot_date
+        tests: [not_null]
+  - name: stg_sec_companies
+    description: "Contract view over standardized Silver SEC EDGAR company submissions."
+    columns:
+      - name: cik
+        tests: [not_null, unique]
+      - name: entity_name
+        tests: [not_null]
+  - name: stg_sec_company_facts
+    description: "Contract view over standardized Silver SEC EDGAR XBRL filing observations."
+    columns:
+      - name: fact_id
+        tests: [not_null, unique]
+      - name: cik
+        tests: [not_null]
+      - name: concept
+        tests: [not_null]
+      - name: end_date
+        tests: [not_null]
+      - name: accn
+        tests: [not_null]
+  - name: stg_fdic_institutions
+    description: "Contract view over standardized Silver FDIC BankFind insured institutions."
+    columns:
+      - name: cert
+        tests: [not_null, unique]
+      - name: institution_name
+        tests: [not_null]
+  - name: stg_fdic_financials
+    description: "Contract view over standardized Silver FDIC BankFind quarterly financials."
+    columns:
+      - name: cert
+        tests: [not_null]
+      - name: repdte
+        tests: [not_null]
+      - name: asset_thousands
+        tests: [not_null]
+  - name: stg_cfpb_complaints
+    description: "Contract view over standardized Silver CFPB Consumer Complaint Database records."
+    columns:
+      - name: complaint_id
+        tests: [not_null, unique]
+      - name: date_received
+        tests: [not_null]
+      - name: product
+        tests: [not_null]
+      - name: issue
+        tests: [not_null]
+      - name: company
+        tests: [not_null]

@@ -1,0 +1,27 @@
+version: 2
+
+sources:
+  - name: silver
+    schema: silver
+    description: "Validated, cleaned, typed, and deduplicated records produced by Python Silver loaders."
+    tables:
+      - name: customers
+        description: "Standardized customer profiles with updated_at timestamps for SCD Type 2 tracking."
+      - name: accounts
+        description: "Standardized customer accounts."
+      - name: transactions
+        description: "Standardized financial ledger transactions."
+      - name: loans
+        description: "Standardized loan origination and outstanding balances."
+      - name: account_snapshots
+        description: "Standardized end-of-day account balance snapshots."
+      - name: sec_companies
+        description: "Standardized SEC EDGAR filer metadata from submissions API."
+      - name: sec_company_facts
+        description: "Standardized SEC EDGAR XBRL filing-level financial fact observations."
+      - name: fdic_institutions
+        description: "Standardized FDIC BankFind insured institution directory profiles."
+      - name: fdic_financials
+        description: "Standardized FDIC BankFind quarterly Call Report balance sheet, income, and ratio indicators."
+      - name: cfpb_complaints
+        description: "Standardized CFPB Consumer Complaint Database public complaint records."
