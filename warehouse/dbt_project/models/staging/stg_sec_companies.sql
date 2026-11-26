@@ -1,0 +1,21 @@
+SELECT
+    cik,
+    entity_name,
+    primary_ticker,
+    tickers,
+    primary_exchange,
+    exchanges,
+    entity_type,
+    sic,
+    sic_description,
+    is_bank_or_financial,
+    fiscal_year_end,
+    state_of_incorporation,
+    filer_category,
+    latest_filing_date,
+    latest_accession_number,
+    record_hash,
+    batch_id,
+    bronze_row_id,
+    cleaned_at
+FROM {{ source('silver', 'sec_companies') }}
