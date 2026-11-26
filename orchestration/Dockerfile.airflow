@@ -1,0 +1,14 @@
+FROM apache/airflow:2.10.4-python3.12
+
+USER airflow
+
+RUN pip install --no-cache-dir \
+    dbt-core==1.9.2 \
+    dbt-postgres==1.9.0 \
+    psycopg[binary]==3.2.4 \
+    pydantic-settings==2.7.1 \
+    pandas==2.2.3 \
+    numpy==2.2.2 \
+    httpx==0.28.1
+
+ENV PYTHONPATH=/opt/airflow/finvault
